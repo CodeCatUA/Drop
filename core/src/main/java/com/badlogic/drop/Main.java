@@ -4,37 +4,68 @@ import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main implements ApplicationListener {
-    Texture backgroundTexture;
-    Texture bucketTexture;
-    Texture dropTexture;
-    Sound dropSound;
-    Music music;
+    /*
+    Оголошуємо ресурси та змінні
+     */
+    Texture backgroundTexture;      //Текстура фону
+    Texture bucketTexture;          //Текстура відра
+    Texture dropTexture;            //Текстура краплі
+    Sound dropSound;                //Звук краплі
+    Music music;                    //Фонова музика
+    SpriteBatch spriteBatch;        //Об'єкт для обробки спрайтів
+    FitViewport viewport;           //Область огляду. Та частина екрану яку ви зараз бачите.
 
+
+    /*
+    Перший метод програми, в ньому ініціалізуємо ресурси;
+     */
     @Override
     public void create() {
-        backgroundTexture = new Texture("background.png");
+        backgroundTexture = new Texture("background.png"); //ініцалізуємо текстуру фону
         bucketTexture = new Texture("bucket.png");
         dropTexture = new Texture("drop.png");
-        dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3"));
-        music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3"));
+        dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3")); //ініціалізуємо звук з внутрішнього сховища
+        music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3")); //ініціалізація музика з внутрішнього сховища.
+        spriteBatch = new SpriteBatch();
+        viewport = new FitViewport(8,5);
     }
 
     @Override
     public void resize(int width, int height) {
-        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
-        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if(width <= 0 || height <= 0) return;
-
-        // Resize your application here. The parameters represent the new window size.
+        viewport.update(width, height, true);
     }
 
     @Override
     public void render() {
-        // Draw your application here.
+        input();
+        logic();
+        draw();
+    }
+
+    private void draw() {
+        ScreenUtils.clear(Color.BLACK);     //На почту кожного кадру очищаємо екран, щоб кадр малювався на чистому полотні і не було артефакті
+        viewport.apply();
+        spriteBatch.setProjectionMatrix(viewport.getCamera().combined);
+        spriteBatch.begin();
+        float worldWidth = viewport.getWorldWidth();
+        float worldHeight = viewport.getWorldHeight();
+        spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight); // draw the background
+        spriteBatch.draw(bucketTexture,0,0,1,1);
+        spriteBatch.end();
+    }
+
+    private void logic() {
+    }
+
+    private void input() {
     }
 
     @Override
