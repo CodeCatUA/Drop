@@ -6,6 +6,7 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -23,6 +24,7 @@ public class Main implements ApplicationListener {
     SpriteBatch spriteBatch;        //Об'єкт для обробки спрайтів
     FitViewport viewport;           //Область огляду. Та частина екрану яку ви зараз бачите.
 
+    Sprite bucketSprite;            //Оголосили спрайт для відра;
 
     /*
     Перший метод програми, в ньому ініціалізуємо ресурси;
