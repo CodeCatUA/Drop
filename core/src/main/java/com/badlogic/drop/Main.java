@@ -2,12 +2,15 @@ package com.badlogic.drop;
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -23,9 +26,8 @@ public class Main implements ApplicationListener {
     Music music;                    //Фонова музика
     SpriteBatch spriteBatch;        //Об'єкт для обробки спрайтів
     FitViewport viewport;           //Область огляду. Та частина екрану яку ви зараз бачите.
-
     Sprite bucketSprite;            //Оголосили спрайт для відра;
-
+    Vector2 touchPos;
     /*
     Перший метод програми, в ньому ініціалізуємо ресурси;
      */
@@ -38,6 +40,9 @@ public class Main implements ApplicationListener {
         music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3")); //ініціалізація музика з внутрішнього сховища.
         spriteBatch = new SpriteBatch();
         viewport = new FitViewport(8,5);
+        bucketSprite = new Sprite(bucketTexture);
+        bucketSprite.setSize(1,1);
+        touchPos = new Vector2();
     }
 
     @Override
@@ -52,6 +57,9 @@ public class Main implements ApplicationListener {
         draw();
     }
 
+    /*
+    Метод для відмалювання кадрів
+    */
     private void draw() {
         ScreenUtils.clear(Color.BLACK);     //На почту кожного кадру очищаємо екран, щоб кадр малювався на чистому полотні і не було артефакті
         viewport.apply();
@@ -60,14 +68,33 @@ public class Main implements ApplicationListener {
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
         spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight); // draw the background
-        spriteBatch.draw(bucketTexture,0,0,1,1);
+        bucketSprite.draw(spriteBatch);
         spriteBatch.end();
     }
 
     private void logic() {
+        float worldWidth = viewport.getWorldWidth();
+        float worldHeight = viewport.getWorldHeight();
+        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(),0,worldWidth-1));
     }
 
+    /*
+    Метод для обробки вхідних сигналів (клавіатура, мишка, дотик)
+     */
     private void input() {
+        float speed = 4f;                                //швидкість відра
+        float delta = Gdx.graphics.getDeltaTime();          //час між кадрами
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)){      //рухаємо вправо
+            bucketSprite.translateX(speed * delta);
+        } else if (Gdx.input.isKeyPressed(Input.Keys.LEFT)){   //рухаємо вліво
+            bucketSprite.translateX(-speed*delta);
+        }
+
+        if (Gdx.input.isTouched()){
+            touchPos.set(Gdx.input.getX(), Gdx.input.getY());       //зчитуємо в яких координатах був дотик
+            viewport.unproject(touchPos);                   //конвертуємо координати в координати вюпорта;
+            bucketSprite.setCenterX(touchPos.x);            //встановлюємо спрайт в координати дотику
+        }
     }
 
     @Override
