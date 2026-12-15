@@ -30,6 +30,7 @@ public class Main implements ApplicationListener {
     Sprite bucketSprite;            //Оголосили спрайт для відра;
     Vector2 touchPos;
     Array<Sprite> dropSprites;      //Оголосили масиву спрайтів каплі;
+    float dropTimer;                 //Оголошуємо змінну яка буде відповідати за затримку між падінням крапельок;
 
     /*
     Перший метод програми, в ньому ініціалізуємо ресурси;
@@ -47,7 +48,7 @@ public class Main implements ApplicationListener {
         bucketSprite.setSize(1,1); //задаємо розмір відра в умовних одиницях відносно вьюпорти;
         touchPos = new Vector2();
         dropSprites = new Array<>();        //Створили масив для спрайтів крапельок;
-        createDroplet();
+
     }
 
     @Override
@@ -74,17 +75,20 @@ public class Main implements ApplicationListener {
         float worldHeight = viewport.getWorldHeight();
         spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight); // draw the background
         bucketSprite.draw(spriteBatch);
+        for (Sprite dropSprite : dropSprites){
+            dropSprite.draw(spriteBatch);
+        }
         spriteBatch.end();
     }
 
     private void createDroplet(){
         float dropWidth = 1;    //створюємо змінні для того щоб потім ними передати розмір капельки;
-        float dropHeight = 1;
+        float dropHeight = 1f;
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
         Sprite dropSprite = new Sprite(dropTexture);
         dropSprite.setSize(dropWidth,dropHeight);
-        dropSprite.setX(0);
+        dropSprite.setX(MathUtils.random(0, worldWidth-dropWidth));
         dropSprite.setY(worldHeight);
         dropSprites.add(dropSprite);
     }
@@ -95,6 +99,17 @@ public class Main implements ApplicationListener {
         float bucketWidth = bucketSprite.getWidth();
         float bucketHeight = bucketSprite.getHeight();
         bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(),0,worldWidth-bucketWidth));
+        float delta = Gdx.graphics.getDeltaTime();
+        for (Sprite dropSprite : dropSprites){
+            dropSprite.translateY(-2f * delta);
+        }
+
+        dropTimer += delta;     //До таймера затримки між каплями додаємо час який пройшов за один кадр;
+
+        if (dropTimer > 1f) {   //коли таймер нарахував 1 секунд обнуляємо(перезапускаємо) таймер і створюємо ще одну капельку;
+            dropTimer = 0;
+            createDroplet();
+        }
     }
 
     /*
