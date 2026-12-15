@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -28,6 +29,8 @@ public class Main implements ApplicationListener {
     FitViewport viewport;           //Область огляду. Та частина екрану яку ви зараз бачите.
     Sprite bucketSprite;            //Оголосили спрайт для відра;
     Vector2 touchPos;
+    Array<Sprite> dropSprites;      //Оголосили масиву спрайтів каплі;
+
     /*
     Перший метод програми, в ньому ініціалізуємо ресурси;
      */
@@ -39,10 +42,12 @@ public class Main implements ApplicationListener {
         dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3")); //ініціалізуємо звук з внутрішнього сховища
         music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3")); //ініціалізація музика з внутрішнього сховища.
         spriteBatch = new SpriteBatch();
-        viewport = new FitViewport(8,5);
+        viewport = new FitViewport(8,5);    //створюємо вьюпорт та задаємо його в умовних одиницях;
         bucketSprite = new Sprite(bucketTexture);
-        bucketSprite.setSize(1,1);
+        bucketSprite.setSize(1,1); //задаємо розмір відра в умовних одиницях відносно вьюпорти;
         touchPos = new Vector2();
+        dropSprites = new Array<>();        //Створили масив для спрайтів крапельок;
+        createDroplet();
     }
 
     @Override
@@ -72,10 +77,24 @@ public class Main implements ApplicationListener {
         spriteBatch.end();
     }
 
+    private void createDroplet(){
+        float dropWidth = 1;    //створюємо змінні для того щоб потім ними передати розмір капельки;
+        float dropHeight = 1;
+        float worldWidth = viewport.getWorldWidth();
+        float worldHeight = viewport.getWorldHeight();
+        Sprite dropSprite = new Sprite(dropTexture);
+        dropSprite.setSize(dropWidth,dropHeight);
+        dropSprite.setX(0);
+        dropSprite.setY(worldHeight);
+        dropSprites.add(dropSprite);
+    }
+
     private void logic() {
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
-        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(),0,worldWidth-1));
+        float bucketWidth = bucketSprite.getWidth();
+        float bucketHeight = bucketSprite.getHeight();
+        bucketSprite.setX(MathUtils.clamp(bucketSprite.getX(),0,worldWidth-bucketWidth));
     }
 
     /*
